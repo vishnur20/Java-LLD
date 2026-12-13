@@ -1,0 +1,36 @@
+====================================================================
+
+LOW-LEVEL DESIGN (LLD) PRACTICE — QUESTION 1 OF 10
+
+Difficulty: Beginner (Core OOP & Class Relationships)
+
+====================================================================
+
+PROBLEM: Design a Parking Lot System
+
+Design the low-level architecture for a multi-floor parking lot.
+
+REQUIREMENTS:
+
+1. The parking lot has multiple floors, and each floor has multiple parking spots.
+
+2. There are different types of parking spots: Compact, Large, and Handicapped (or Motorcycle).
+
+3. Vehicles come in different types: Car, Truck/Bus, and Motorcycle. A vehicle can only park in a spot that fits its size (e.g., a motorcycle can fit in any spot, a car in Compact or Large, a truck only in Large).
+
+4. When a vehicle enters at an entry gate, the system assigns an available spot, marks it as occupied, and issues a Parking Ticket with an entry timestamp.
+
+5. When a vehicle exits at an exit gate, the system calculates the parking fee based on the duration (e.g., hourly rate), processes the payment, and frees up the spot.
+
+6. The system should be able to display the count of available spots per floor by spot type.
+
+
+FOCUS AREAS FOR YOUR ANSWER:
+
+- Core classes and enums
+
+- Composition vs. inheritance relationships
+
+- How you handle vehicle-to-spot compatibility and fee calculation cleanly
+
+====================================================================

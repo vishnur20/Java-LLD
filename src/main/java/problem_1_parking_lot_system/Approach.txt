@@ -1,0 +1,34 @@
+Nouns:
+1. Parking Spot (has specific size/type - Compact, Large, Handicapped)
+2. Motorcycle, Car, Truck (Vehicle)
+3. Parking lot floor (assuming all the floors have the parking spot for all the types of vehicles, and the same layout)
+4. Entry gate
+5. Exit gate
+6. Parking ticket (has vehicle & parking spot details and entry timestamp)
+7. Payment
+8. Parking lot dashboard
+
+Relationships:
+1.  A parking spot of different size has different sizes.
+    We may have them as spot types as all of them has common properties.
+    We may not have them grouped if they have specific properties in addition to the common properties.4
+    Relationship: Parking floor -- has a -- Parking spot. (Aggregation)
+
+2.  Vehicle can be the parent/umbrella term for all these types of objects.
+    So, we can group them together.
+    Relationship: Motorcycle/Car/Truck -- is a -- Vehicle.
+
+3.  A Parking lot has a set of spots of different types.
+    Relationship: Parking floor -- has a -- Parking spot. (Aggregation)
+
+4.  A Gate at Entry/Exit is just a way-int/out to a parking lot. It functionality only changes.
+    In future there may be changes to its functionality such as, VIP gate, Emergency gate, Pre-booked gate, etc.
+    There is no limit for the business requirements. But for now we just stick to the plain entry & exit gates with its oun functionality.
+    The whole parking lot may have an orbitary (x) one entry and exit gates.
+    Relationship: Entry gate -- gives -- Tickets
+                  Exit gate  -- gets -- Payment
+5.  A Parking ticket has details of the vehicle, entry time, exit time, charge per vehicle type and the total charge for parking service.
+    Relationship:
+
+6. The parking lot dashboard shows the current status of the parking lot including the spot availability, parked vehicle details, and it also has the ability to retrieve the log.
+    Relationship: It does not have any relationship with any other entities; it is just a data representation layer.

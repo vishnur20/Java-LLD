@@ -1,0 +1,130 @@
+================================================================================
+LOW-LEVEL DESIGN (LLD) - QUESTION 1 SOLUTION ANALYSIS
+Problem: Parking Lot System
+================================================================================
+
+1. WHAT YOU DID WELL
+--------------------------------------------------------------------------------
+- Complete Domain Coverage: You captured the full lifecycle (Entry Gate ->
+  Parking Ticket -> Parking Spot -> Exit Gate -> Payment Strategy -> Invoice &
+  Parking Log Entry) plus a Dashboard for reporting.
+- Use of Design Patterns: Applying the Strategy Pattern (Payment Strategy with
+  Card and UPI subclasses) keeps payment extensibility clean and adheres to the
+  Open/Closed Principle.
+- Clear Compatibility Rules: Explicitly defining Spot Size vs. Vehicle Type
+  rules (HANDICAPPED => MC, COMPACT => MC / C, LARGE => MC / C / T) directly
+  addresses the vehicle-to-spot compatibility requirement.
+- Operational Realism: Including status flags (OPENED, CLOSED) on floors and
+  spots, Floor Config, and Parking Log Entry demonstrates strong system-level
+  thinking beyond the bare minimum.
+
+2. AREAS FOR IMPROVEMENT (CRUCIAL LLD CONCEPTS)
+--------------------------------------------------------------------------------
+A. Overuse of `static` Methods (Breaking Polymorphism & State)
+   - Issue: Methods like occupySpot(), freeUpSpot(), makePayment(), and
+     generateInvoice() are marked `static`.
+   - Fix for ParkingSpot: occupySpot() and freeUpSpot() mutate the state of a
+     specific spot instance (status, parkedVehicleId). They must be instance
+     methods, not static. (An instance method like canFit(Vehicle) is also
+     cleaner OOP than a static utility).
+   - Fix for PaymentStrategy: Making makePayment() `static` on subclasses
+     defeats the Strategy Pattern. Polymorphism relies on calling
+     strategy.makePayment() on an instance via the parent interface/abstract
+     class (PaymentStrategy).
+   - Factory vs. Strategy: getPaymentStrategy(paymentType) is a Factory
+     responsibility. Move it to a separate PaymentStrategyFactory class.
+
+B. Duplicate Fields in Inheritance (Vehicle)
+   - Issue: `id` and `driver name` are repeated inside Motorcycle, Car, and
+     Truck, while the parent Vehicle class only lists getters.
+   - Fix: Move shared attributes (id, licensePlate, driverName, vehicleType)
+     into the parent Vehicle class so subclasses inherit them cleanly (DRY
+     principle).
+
+C. Domain Modeling: Spot Size vs. Vehicle Type
+   - Issue: FloorConfig and ParkingLotFloor use getNoOfSpotsByVehicleType() and
+     getAvailableSpotByVehicleType().
+   - Fix: A physical spot has a SpotSize (COMPACT, LARGE, HANDICAPPED), not a
+     VehicleType—because a LARGE spot can hold a Car, Motorcycle, or Truck.
+     Track spots by SpotSize, and let a spot-allocation strategy find a
+     compatible SpotSize for a given VehicleType.
+
+D. Missing Relationships & Cardinality Arrows in UML
+   - Issue: Inheritance arrows are drawn (Vehicle and PaymentStrategy), but
+     composition/association lines between ParkingLot -> ParkingLotFloor ->
+     ParkingSpot, or between ExitGate and PaymentStrategy, are missing.
+   - Fix: Add UML composition (filled diamond) and association lines with
+     multiplicities (e.g., 1 to 1..*) to make ownership and lifecycles clear.
+
+E. Fee Calculation Extensibility
+   - Issue: ParkingLot holds a flat charge per hour by vehicle type, and
+     ExitGate calculates the charge directly.
+   - Fix: Extract a PricingStrategy interface (e.g., HourlyPricingStrategy,
+     WeekendPricingStrategy) so ExitGate delegates pricing rather than
+     hardcoding the formula.
+
+3. UML DIAGRAMMING CONVENTIONS TO REMEMBER
+--------------------------------------------------------------------------------
+- Standard UML class boxes put attributes in the middle compartment and
+  methods in the bottom compartment (in Vehicle, methods were placed in the
+  middle compartment and attributes were omitted).
+- Model discrete states and categories as proper Enums (VehicleType, SpotSize,
+  SpotStatus, FloorStatus, PaymentType) rather than inline lists.
+
+================================================================================
+
+
+
+====================================================================
+LOW-LEVEL DESIGN (LLD) — QUESTION 1 REVISION GUIDE
+Problem: Parking Lot System
+====================================================================
+GOAL: Refine your initial UML design by applying clean OOP, SOLID
+principles, and proper UML structure before moving to Question 2.
+--------------------------------------------------------------------
+KEY REFINEMENTS TO MAKE:
+--------------------------------------------------------------------
+1. INSTANCE METHODS VS. STATIC METHODS (Polymorphism & State)
+   - Remove `static` from state-mutating methods in `ParkingSpot`:
+     * `occupySpot(Vehicle vehicle)` -> instance method
+     * `freeUpSpot()` -> instance method
+   - Remove `static` from polymorphic strategy methods in `PaymentStrategy`:
+     * `makePayment(double amount)` -> instance method
+     * `generateInvoice(...)` -> instance method
+   - Keep `static` only for stateless utility/lookup helpers if needed
+     (or better yet, use an instance method `canFit(Vehicle)` on `ParkingSpot`).
+2. DRY PRINCIPLE IN VEHICLE HIERARCHY
+   - Move shared attributes into the parent `Vehicle` class:
+     * `id`, `licensePlate`, `driverName`, `vehicleType`
+   - Subclasses (`Motorcycle`, `Car`, `Truck`) inherit these fields
+     instead of duplicating them.
+3. SPOT SIZE VS. VEHICLE TYPE
+   - Physical parking spots have a `SpotSize` (`COMPACT`, `LARGE`,
+     `HANDICAPPED`), NOT a `VehicleType`.
+   - Update `FloorConfig` and `ParkingFloor` to store and query spot
+     counts by `SpotSize` (e.g., `getAvailableSpotsBySize(SpotSize)`).
+   - Handle compatibility (`VehicleType` -> compatible `SpotSize`s)
+     via a mapping or a `SpotAllocationStrategy`.
+4. SEPARATE FACTORY & PRICING STRATEGY
+   - Move `getPaymentStrategy(PaymentType)` out of `PaymentStrategy`
+     and into a dedicated `PaymentStrategyFactory` class.
+   - Extract fee calculation from `ExitGate` into a `PricingStrategy`
+     interface (e.g., `HourlyPricingStrategy`) so pricing rules can
+     evolve independently (Open/Closed Principle).
+5. UML STRUCTURE & RELATIONSHIPS
+   - Place attributes in the middle compartment and methods in the
+     bottom compartment of each class box.
+   - Define explicit `<<enumeration>>` blocks for:
+     * `VehicleType` (MOTORCYCLE, CAR, TRUCK)
+     * `SpotSize` (HANDICAPPED, COMPACT, LARGE)
+     * `SpotStatus` (FREE, OCCUPIED, CLOSED)
+     * `FloorStatus` (OPENED, CLOSED)
+     * `PaymentType` (CARD, UPI, CASH)
+   - Draw Composition (`*--`) and Association (`-->`) arrows with
+     multiplicity (`1`, `1..*`) between:
+     * `ParkingLot` *-- `ParkingFloor` *-- `ParkingSpot`
+     * `ParkingLot` *-- `EntryGate` / `ExitGate`
+     * `ExitGate` --> `PricingStrategy` & `PaymentStrategy`
+====================================================================
+Share your updated diagram or text design whenever you're ready!
+====================================================================

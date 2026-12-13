@@ -1,0 +1,10 @@
+
+1. First read the Problem clearly by reading twice.
+2. Ask for clarifications and edge cases.
+3. Take the Problem apart:
+    a. Find the Nouns/Objects
+    b. Find the Relationships between those Nouns.
+    c. Check if they can be grouped by their common behaviours. (Inheritance/Abstraction)
+4. Design the basic model and ensure it solves the problem.
+5. Refactor the code. (SOLID)
+6. Test it with test-cases.
